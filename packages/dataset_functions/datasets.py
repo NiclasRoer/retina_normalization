@@ -6,7 +6,7 @@ from typing import Any
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset, Subset
-from torchvision import datasets, transforms
+from torchvision import datasets
 
 
 class LocalMNIST(Dataset):
@@ -232,7 +232,7 @@ class LocalDataset(Dataset):
     def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
         """Return a channel-first image tensor and label at the index."""
         image, label = self.dataset[idx]
-        image = np.asarray(image)
+        image = np.array(image, copy=True)
         image_tensor = torch.from_numpy(image)
         if image_tensor.ndim == 2:
             image_tensor = image_tensor.unsqueeze(0).repeat(3, 1, 1)
@@ -251,29 +251,26 @@ def build_dataloaders(
     max_test_samples: None | int = 256,
     dataset_name: str = "CIFAR10",
     custom: bool = False,
+    subset_seed: int=0,
 ) -> tuple[DataLoader[Any], DataLoader[Any]]:
     """Build training and test data loaders for a torchvision dataset.
+
+    Images are returned as raw float tensors in ``[0, 1]``; normalization is the
+    job of the model's input state (see ``model_functions.input_state``).
 
     Args:
         batch_size: Number of samples in each batch.
         num_workers: Number of worker processes used by each loader.
-        max_train_samples: Optional cap on training samples.
-        max_test_samples: Optional cap on test samples.
+        max_train_samples: Optional cap on training samples (``None`` = all).
+        max_test_samples: Optional cap on test samples (``None`` = all).
         dataset_name: Name of the dataset class in torchvision.datasets.
         custom: Whether to use the custom dataset blueprint instead.
+        subset_seed: Seed for choosing capped subsets, independent of training.
 
     Returns:
         A training data loader and a test data loader.
     """
-    transform = transforms.Compose(
-        [
-            # transforms.ToTensor(),
-            transforms.Normalize(
-                mean=(0.485, 0.456, 0.406),
-                std=(0.229, 0.224, 0.225),
-            ),
-        ]
-    )
+    transform = None
     data_root = Path(__file__).resolve().parents[2] / "data"
     data_root.mkdir(parents=True, exist_ok=True)
 
@@ -293,12 +290,13 @@ def build_dataloaders(
         **dataset_kwargs,
     )
 
+    subset_generator = torch.Generator().manual_seed(subset_seed)
     if max_train_samples is not None and len(train_dataset) > max_train_samples:
-        train_indices = torch.randperm(len(train_dataset))[:max_train_samples]
-        train_dataset = Subset(train_dataset, train_indices.tolist())
+        order = torch.randperm(len(train_dataset), generator=subset_generator)
+        train_dataset = Subset(train_dataset, order[:max_train_samples].tolist())
     if max_test_samples is not None and len(test_dataset) > max_test_samples:
-        test_indices = torch.randperm(len(test_dataset))[:max_test_samples]
-        test_dataset = Subset(test_dataset, test_indices.tolist())
+        order = torch.randperm(len(test_dataset), generator=subset_generator)
+        test_dataset = Subset(test_dataset, order[:max_test_samples].tolist())
 
     print(f"Models training on dataset: {dataset_name}")
     print(
@@ -307,7 +305,7 @@ def build_dataloaders(
     )
     print(f"  Training/Test Samples: {len(train_dataset)}/{len(test_dataset)}")
     print(f"  Batch Size: {batch_size}")
-    print(f"  Transformations: {transform}\n")
+    print(f"  Subset seed: {subset_seed}\n")
 
     train_loader = DataLoader(
         train_dataset, batch_size=batch_size, shuffle=True, num_workers=num_workers

@@ -19,9 +19,14 @@ def main() -> None:
 
     run_experiment(
         models=loaded_models,
-        output_dir="./reports",
-        epochs=10,
+        output_dir=args.output_dir,
+        epochs=args.epochs,
         dataset_name=args.dataset,
+        batch_size=args.batch_size,
+        lr=args.lr,
+        seed=args.seed,
+        max_train_samples=None if args.full else args.max_train_samples,
+        max_test_samples=None if args.full else args.max_test_samples,
     )
 
 

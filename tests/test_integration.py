@@ -160,9 +160,12 @@ class TestDatasetWorkflow:
         assert len(train_batch) == 2
         assert train_batch[0].shape[0] <= 32
 
-        test_batch = next(iter(test_loader))
-        assert len(test_batch) == 2
-        assert test_batch[0].shape[0] <= 32
+        test_samples = 0
+        for images, labels in test_loader:
+            assert images.shape[0] <= 32
+            assert images.shape[0] == labels.shape[0]
+            test_samples += images.shape[0]
+        assert test_samples == 50
 
     def test_dataloader_with_model_adaptation(self) -> None:
         """Test loading data and adapting model to its specs."""

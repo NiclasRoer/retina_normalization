@@ -15,6 +15,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 from tqdm import tqdm
+from utility_functions.seeding import set_seed
 
 
 def adapt_model_to_data(
@@ -254,11 +255,18 @@ def fit_and_evaluate(
     device: torch.device,
     epochs: int = 1,
     lr: float = 1e-4,
+    seed: int | None = None,
 ) -> dict[str, Any]:
-    """Train model for epochs and return per-epoch train/test metrics."""
+    """Train model for epochs and return per-epoch train/test metrics.
+    
+    When ``seed`` is given, the RNGs are reset before each model so every model
+    sees the same batch order regardless of its position in ``models``.
+    """
     results: dict[str, dict[str, Any]] = {}
     for name, model in models.items():
         print(f"Training {name}...")
+        if seed is not None:
+            set_seed(seed)
         optimizer = torch.optim.Adam(model.parameters(), lr=lr)
         history: list[dict[str, float]] = []
         for epoch in range(epochs):
