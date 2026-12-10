@@ -56,25 +56,26 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=0,
         help="Seed fpr head init, batch order and dropout.",
-        )
+    )
     parser.add_argument(
         "--max_train_samples",
         type=int,
         default=1024,
-        help="Cap on training samples (smoke-test default)"
-        )
+        help="Cap on training samples (smoke-test default)",
+    )
     parser.add_argument(
         "--max_test_samples",
         type=int,
         default=256,
-        help="Cap on test samples (smoke-test default)"
-        )
+        help="Cap on test samples (smoke-test default)",
+    )
     parser.add_argument(
         "--full",
         action="store_true",
         help="Use the complete train and test splits, ignoring the sample caps.",
-        )
-    parser.add_argument("--output_dir", default="./reports", help="Directory for experiment reports."
+    )
+    parser.add_argument(
+        "--output_dir", default="./reports", help="Directory for experiment reports."
     )
 
     return parser.parse_args()

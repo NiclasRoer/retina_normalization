@@ -251,7 +251,7 @@ def build_dataloaders(
     max_test_samples: None | int = 256,
     dataset_name: str = "CIFAR10",
     custom: bool = False,
-    subset_seed: int=0,
+    subset_seed: int = 0,
 ) -> tuple[DataLoader[Any], DataLoader[Any]]:
     """Build training and test data loaders for a torchvision dataset.
 

@@ -8,7 +8,7 @@ import torch
 
 def set_seed(seed: int) -> None:
     """Seed Python, NumPy and torch (CPU and CUDA) and disabe cuDNN autotuning.
-    
+
     Args:
         seed: Seed shared by all random number generators.
     """

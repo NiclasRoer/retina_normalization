@@ -258,7 +258,7 @@ def fit_and_evaluate(
     seed: int | None = None,
 ) -> dict[str, Any]:
     """Train model for epochs and return per-epoch train/test metrics.
-    
+
     When ``seed`` is given, the RNGs are reset before each model so every model
     sees the same batch order regardless of its position in ``models``.
     """

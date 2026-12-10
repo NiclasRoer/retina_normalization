@@ -24,7 +24,7 @@ def run_experiment(
     dataset_name: str = "CIFAR10",
     batch_size: int = 16,
     lr: float = 1e-4,
-    seed: int = 0, 
+    seed: int = 0,
     max_train_samples: int | None = 1024,
     max_test_samples: int | None = 256,
 ) -> dict[str, Any]:
@@ -51,7 +51,7 @@ def run_experiment(
         batch_size=batch_size,
         dataset_name=dataset_name,
         max_train_samples=max_train_samples,
-        max_test_samples=max_test_samples
+        max_test_samples=max_test_samples,
     )
 
     input_channels, _, _ = infer_input_spec(train_loader)
